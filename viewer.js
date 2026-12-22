@@ -198,10 +198,87 @@ $('yawMode').onclick=()=>{
   if(yawMode)route.value='reversed';
   refresh();
 };
+// The budget sweep uses reversed yaw only, independently of the sign diagnostic above.
+const budgetScene=$('budgetScene'), budgetSeed=$('budgetSeed'), budgetTime=$('budgetTime');
+let budgetIndex=0, pairedImages=null, playback=0;
+for (const option of scene.options) budgetScene.add(new Option(option.text,option.value));
+budgetScene.value=scene.value;
+const budgetCanvases=['Reference', ...budgets.map(([n])=>n.toLocaleString('en-US')+' records')].map((label,i)=>{
+  const fig=document.createElement('figure');
+  const c=document.createElement('canvas');
+  c.width=width; c.height=height; c.setAttribute('aria-label',label);
+  const cap=document.createElement('figcaption');
+  cap.textContent=label;
+  if(i){
+    const output=document.createElement('output');
+    output.id='clip'+i;
+    cap.append(output);
+  }
+  fig.append(cap,c);
+  $('budgetFrames').append(fig);
+  return c;
+});
 function plotBudget(){
   const key=+$('measure').value;
-  graph($('budgetPlot'),budgets.map(r=>r[0]),[budgets.map(r=>r[key])],['#008474'],key===1?2:3);
+  const clips=budgetClips[budgetScene.value+'-'+budgetSeed.value];
+  const digits=key===1?2:4;
+  const series=[budgets.map(r=>r[key]),clips.map(r=>r[key-1])];
+  const unit=key===1?' dB':'';
+  $('budgetMetric').textContent=['','PSNR (dB)','SSIM','LPIPS'][key]+' by record count';
+  series[1].forEach((v,i)=>$('clip'+(i+1)).textContent=v.toFixed(digits)+unit);
+  graph($('budgetPlot'),budgets.map(r=>r[0]),series,['#00796b','#bf641d'],digits);
+  const columns=['Records','PSNR ↑','SSIM ↑','LPIPS ↓'];
+  const cell=(tag,v,i)=>'<'+tag+(i===key?' class="selected"':'')+'>'+v+'</'+tag+'>';
+  $('budgetTable').innerHTML='<thead><tr>'+columns.map((v,i)=>cell('th',v,i)).join('')+
+    '</tr></thead><tbody>'+budgets.map(r=>'<tr>'+r.map((v,i)=>cell('td',i?v.toFixed(i===1?2:4):v.toLocaleString('en-US'),i)).join('')+'</tr>').join('')+'</tbody>';
 }
+function paintBudget(){
+  if(!pairedImages)return;
+  const f=+budgetTime.value;
+  budgetCanvases.forEach((c,i)=>c.getContext('2d').drawImage(pairedImages[i],0,f*height,width,height,0,0,width,height));
+  $('budgetFrame').textContent=String(f+1).padStart(2,'0')+' / 17';
+}
+function pauseBudget(){
+  clearInterval(playback);
+  playback=0;
+  $('budgetPlay').textContent='▶ Play';
+}
+async function loadBudget(){
+  const current=++budgetIndex;
+  pauseBudget();
+  pairedImages=null;
+  $('budgetPlay').disabled=budgetTime.disabled=true;
+  $('budgetState').hidden=false;
+  $('budgetState').textContent='Loading paired clips…';
+  budgetCanvases.forEach(c=>c.getContext('2d').clearRect(0,0,width,height));
+  plotBudget();
+  const idx=budgetScene.value, prefix='reversed-'+budgetSeed.value+'-'+idx+'-';
+  const names=budgets.map(([n])=>prefix+({3290:'latent_merge',8100:'latent_full'}[n]||'budget'+n)+'.webp');
+  try{
+    const images=await Promise.all([idx+'-truth.webp',...names].map(imageFor));
+    if(current!==budgetIndex)return;
+    pairedImages=images;
+    paintBudget();
+    $('budgetState').hidden=true;
+    $('budgetPlay').disabled=budgetTime.disabled=false;
+  }catch(error){
+    if(current===budgetIndex)$('budgetState').textContent='A clip failed to load. Select another panorama or reload.';
+  }
+}
+$('budgetPlay').onclick=()=>{
+  if(playback)return pauseBudget();
+  stop();
+  $('budgetPlay').textContent='Ⅱ Pause';
+  playback=setInterval(()=>{budgetTime.value=(+budgetTime.value+1)%17;paintBudget();},150);
+};
+budgetTime.oninput=paintBudget;
+budgetScene.onchange=budgetSeed.onchange=loadBudget;
 $('measure').onchange=plotBudget;
-plotBudget();
+$('play').addEventListener('click',pauseBudget);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseBudget();});
+const lazyBudget=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting) && !budgetIndex) loadBudget();
+  if(entries.every(e=>!e.isIntersecting))pauseBudget();
+},{rootMargin:'500px'});
+lazyBudget.observe($('budgets'));
 refresh();

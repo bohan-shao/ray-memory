@@ -3,10 +3,10 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ray-indexed memory · Bohan Shao</title>
 <meta name="description" content="Can a single memory frame preserve a scene during a camera pan? Compare precomputed model outputs frame by frame.">
-<link rel="stylesheet" href="viewer.css?v=3"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js"></script><script defer src="viewer.js?v=3"></script></head>
+<link rel="stylesheet" href="viewer.css?v=4"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=4"></script></head>
 <body><main>
 <header><a href="https://bohan-shao.github.io/" class="author"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><path fill="currentColor" d="M0 15 14 0h13L13 15zM0 28 14 13h13L13 28z"/></svg>Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="github" href="https://github.com/bohan-shao/ray-memory">View on GitHub ↗</a></header>
-<section class="intro"><div class="kicker">01 &nbsp;/&nbsp; ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p></section>
+<section class="intro"><div class="kicker">01 &nbsp;/&nbsp; ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p><a class="jump" href="#budgets">Explore five memory budgets ↓</a></section>
 <section class="deck" aria-label="Interactive frame comparison">
 <div class="tools"><div class="selector"><button id="back" aria-label="Previous scene">‹</button><label>Scene<select id="scene"></select></label><button id="forward" aria-label="Next scene">›</button></div><button id="yawMode" aria-pressed="false">Compare yaw signs</button><label id="convention">Yaw convention<select id="route"><option value="reversed">Reversed sign</option><option value="original">Original sign</option></select></label>
     <label>Noise seed<select id="seed"><option>1701</option><option>2903</option></select></label></div>
@@ -26,9 +26,26 @@
 <div id="history" class="history"></div>
 <div class="memory"><canvas id="source" width="540" height="300" aria-label="Source view of each selected latent cell"></canvas>
 <div><strong id="retained"></strong><p id="usage"></p><p>Each square marks the view that supplied one latent cell to the midpoint camera. The same context conditions all 17 frames. The pool size counts logical records, not GPU bytes.</p><button id="allViews">Show all views</button></div></div></section>
-<section class="analysis"><div class="flexline"><h2>Memory budget and quality</h2><label>Measure<select id="measure"><option value="1">PSNR ↑</option><option value="2">SSIM ↑</option><option value="3">LPIPS ↓</option></select></label></div>
-<p class="caption" id="scopeBudget">Follow-up on four panoramas, two paired noise seeds and reversed yaw. The smallest three pools are nested samples of the merged pool. All five settings read 1,620 cells.</p>
-<div id="budgetPlot"></div><p class="caption">Stored latent records · 3,290 is the merged pool and 8,100 is the full pool. This subset has its own baseline.</p><a href="results_reversed/budgets.csv">Per-clip measurements ↓</a></section>
+<section class="analysis" id="budgets" aria-labelledby="budgetTitle">
+<div class="flexline"><h2 id="budgetTitle">Memory budget and quality</h2><span class="tag">13 scenes · 2 seeds · 130 clips</span></div>
+<p class="caption" id="scopeBudget">Compare the same camera pan with five different pool sizes. All runs use reversed yaw and read 1,620 cells. The three smallest pools are nested samples from the 3,290 merged records.</p>
+<div class="budgetTools">
+<label>Panorama<select id="budgetScene"></select></label>
+<label>Noise seed<select id="budgetSeed"><option>1701</option><option>2903</option></select></label>
+<label>Metric<select id="measure"><option value="1">PSNR ↑</option><option value="2">SSIM ↑</option><option value="3">LPIPS ↓</option></select></label>
+</div>
+<div class="budgetDeck">
+<div id="budgetFrames"></div>
+<div class="transport"><button id="budgetPlay" disabled>▶ Play</button><input type="range" id="budgetTime" aria-label="Frame for all five budgets" min="0" max="16" value="8"><output for="budgetTime" id="budgetFrame">09 / 17</output></div>
+<div id="budgetState" role="status">Loading paired clips…</div>
+</div>
+<p class="caption">Each score averages all 17 frames of the selected clip. Frames are compressed for playback. The reported metrics use the original RGB values.</p>
+<div class="budgetSummary"><div><h3 id="budgetMetric">PSNR by record count</h3><div id="budgetPlot"></div>
+<div class="miniKey"><b style="--ink:#00796b">All 26 pairs</b><b style="--ink:#bf641d">Selected clip</b></div></div>
+<div><h3>All scenes</h3><div class="scroll"><table id="budgetTable" aria-label="Mean scores at each budget"></table></div></div></div>
+<p class="caption"><strong>At 2,430 records, the pool shrank by 70%.</strong> Relative to 8,100 records, mean PSNR fell by 0.071 dB and LPIPS rose by 0.0191. The paired 95% interval includes zero for PSNR and excludes zero for LPIPS. These numbers describe retained records. GPU memory and latency were not measured.</p>
+<div class="links"><a href="results_reversed/budgets.csv">Per-clip scores ↓</a><a href="results_reversed/budget_contrasts.csv">Paired differences and 95% intervals ↓</a></div>
+</section>
 <section class="methods"><h2>How it works</h2><div><p>Five historical images from a fixed camera center are encoded into a single context view. The pretrained Echo-Memory model predicts 17 frames. The reference comes from a real panorama projected at each target angle.</p><p>All seven strategies use a one-frame context budget. The latent pool adapts RayMem’s same-origin merge rule with a custom nearest-ray readout. The two yaw settings negate both the history and target angles together.</p><p>The static, pure-rotation setup allows direct projection to recover most of the scene. Tests cover neither camera translation nor long-term generation. Pool size counts records, not GPU memory.</p><div class="links"><a href="https://github.com/bohan-shao/ray-memory/blob/main/REPRODUCE.md">Reproduce the experiment ↗</a><a id="csv" href="results/per_scene.csv">Results CSV ↓</a><a id="reel" href="results/comparison.mp4">Video ↗</a></div></div></section>
 <footer><span>Bohan Shao &nbsp; / &nbsp; World models</span><a href="https://bohan-shao.github.io/diamond-camera-lora/">DIAMOND camera control →</a></footer>
 </main></body></html>

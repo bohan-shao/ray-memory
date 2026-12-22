@@ -1,15 +1,16 @@
 # Ray-indexed memory for video world models
 
-[**Interactive demo**](https://bohan-shao.github.io/ray-memory/) · [Methods and reproduction](REPRODUCE.md) · [中文实验报告](REPORT.md) · [Per-clip results](results_reversed/all_metrics.csv)
+[**Interactive demo**](https://bohan-shao.github.io/ray-memory/) · [**Five memory budgets**](https://bohan-shao.github.io/ray-memory/#budgets) · [Methods and reproduction](REPRODUCE.md) · [中文实验报告](REPORT.md) · [Per-clip results](results_reversed/all_metrics.csv)
 
 How much history can a video model discard when the camera turns back? I adapted the common-center case of [RayMem](https://arxiv.org/abs/2612.13043) to the single context slot of the pretrained [Echo-Memory](https://huggingface.co/Echo-Team/Echo-Memory) model. Five historical views provide 8,100 Wan VAE latent cells. The reader drops repeated observations along matching rays and retrieves visible cells for a virtual camera. No depth estimate or training step is required.
 
 [![Example from the 13-scene benchmark, with seven model outputs, reference and direct projection](results_reversed/scene_05.jpg)](https://bohan-shao.github.io/ray-memory/)
 
-## Try the two comparisons
+## Try the viewer
 
 1. In the [viewer](https://bohan-shao.github.io/ray-memory/), press **Compare yaw signs**. Scrub the same scene and seed to see how motion changes when both conditioning rotations are negated.
 2. Under **Inside the memory frame**, select a historical image. Each highlighted cell identifies an actual retrieval from that view. Switching pools recomputes which source is highlighted using the saved lookup maps.
+3. In [Memory budget and quality](https://bohan-shao.github.io/ray-memory/#budgets), play all five budgets alongside the reference. Pick a scene, seed and metric to compare one clip with the overall mean.
 
 ## What changed
 
@@ -26,17 +27,21 @@ How much history can a video model discard when the camera turns back? I adapted
 
 ## How far can the pool shrink?
 
-In a follow-up, I compared five budgets on the first four scored panoramas with two paired noise seeds per panorama. A storage limit interrupted the larger run. Both seeds finished for these four scenes. Their results are separate from the original 13-scene comparison. The three smaller budgets use nested subsets of the merged pool. Every setting reads 1,620 cells, allowing repeated reads.
+The [five-budget comparison](https://bohan-shao.github.io/ray-memory/#budgets) covers all 13 held-out panoramas with two noise seeds under reversed yaw. Each condition reads 1,620 cells, allowing repeats. The three smallest pools are nested subsets of the 3,290 merged records.
 
-| Records | Mean PSNR ↑ | SSIM ↑ | LPIPS ↓ |
-|---:|---:|---:|---:|
-| 810 | 17.86 | 0.5820 | 0.3505 |
-| 1,620 | 17.97 | 0.5893 | 0.3297 |
-| 2,430 | 18.18 | 0.6027 | 0.2965 |
-| 3,290 | 18.23 | 0.6079 | 0.2750 |
-| 8,100 | 18.36 | 0.6141 | 0.2700 |
+| Records | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | Δ PSNR vs. 8,100 [95% CI] (dB) |
+|---:|---:|---:|---:|---:|
+| 810 | 16.49 | 0.5301 | 0.3892 | -0.397 [-0.732, -0.093] |
+| 1,620 | 16.65 | 0.5434 | 0.3618 | -0.231 [-0.527, -0.018] |
+| 2,430 | 16.81 | 0.5473 | 0.3425 | -0.071 [-0.185, +0.032] |
+| 3,290 | 16.78 | 0.5425 | 0.3294 | -0.106 [-0.229, +0.004] |
+| 8,100 | 16.88 | 0.5542 | 0.3234 | — |
 
-[Paired measurements](results_reversed/budgets.csv) · [Generation](budget_run.py) · [Scoring](budget_metrics.py). These estimates describe one fixed thinning pattern and four static panoramas. The logical pool differs from the full tensor allocated during encoding.
+**At 2,430 records, the model retained 30% of the full pool.** Mean PSNR fell by 0.071 dB, with a paired interval spanning zero. LPIPS increased by 0.0191 (95% interval +0.0123 to +0.0263), indicating worse perceptual similarity. At 810 records, the gap widened to 0.397 dB and 0.0659 LPIPS. A small PSNR change alone can hide a loss in perceptual quality.
+
+Of the 130 clips, 78 come from the three smaller pools and 52 are matched controls from the original study. Batch sizes differ between the two runs. The intervals resample 13 paired scenes after averaging the two seeds per scene. They describe one fixed sampling pattern on static panoramas with pure camera rotation.
+
+[Per-clip measurements](results_reversed/budgets.csv) · [Paired differences for all metrics](results_reversed/budget_contrasts.csv) · [Generation](budget_run.py) · [Scoring](budget_metrics.py) · [Bootstrap](budget_summary.py)
 
 ## Inspect the experiment
 

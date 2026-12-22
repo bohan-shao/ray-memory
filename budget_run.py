@@ -18,7 +18,10 @@ def run():
     output.mkdir(exist_ok=True)
     net, vae = models()
     texts = torch.load("text.pt", weights_only=True, map_location="cuda")[:2]
-    for i in range(2, 6):
+    for i in range(2, 15):
+        seeds = (1701, 2903)
+        if all((output / f"s{i:02d}_{seed}.npz").exists() for seed in seeds):
+            continue
         hist, angles, path = observed(i)
         center = path[T // 2]
         images = torch.from_numpy(hist).permute(0, 3, 1, 2)[:, :, None]
@@ -31,7 +34,7 @@ def run():
             selected = records[torch.as_tensor(ids, device="cuda")]
             ctx.append(selected.reshape(H//8, W//8, 16).permute(2, 0, 1))
         contexts = torch.stack(ctx)[:, :, None]
-        for seed in (1701, 2903):
+        for seed in seeds:
             file = output / f"s{i:02d}_{seed}.npz"
             if file.exists():
                 continue
