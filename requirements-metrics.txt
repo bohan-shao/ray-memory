@@ -1,0 +1,6 @@
+numpy
+Pillow>=10
+opencv-python>=4.8
+torch
+torchvision
+lpips==0.1.4

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "brown_photostudio_07",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/brown_photostudio_07_1k.hdr",
+    "page": "https://polyhaven.com/a/brown_photostudio_07",
+    "sha256": "b44f6c010742675ef4887fe40b353960a53dd97a262622e2891d620ffc021591"
+  },
+  {
+    "id": "potsdamer_platz",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/potsdamer_platz_1k.hdr",
+    "page": "https://polyhaven.com/a/potsdamer_platz",
+    "sha256": "7afe4c2f9700ee78c7477c53fa355463d7dda1fdede401432d6b5f9ff0a95696"
+  },
+  {
+    "id": "old_hall",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/old_hall_1k.hdr",
+    "page": "https://polyhaven.com/a/old_hall",
+    "sha256": "53171ea15e3152783c2be072aa2b48837080799bfca7215864ccb5d91e79ccfd"
+  },
+  {
+    "id": "industrial_sunset_02",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/industrial_sunset_02_1k.hdr",
+    "page": "https://polyhaven.com/a/industrial_sunset_02",
+    "sha256": "43ad8b5ae5de42a6d0123ed063ba6867488c2f90adf24efdf051781952b5e9cb"
+  },
+  {
+    "id": "modern_buildings_2",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/modern_buildings_2_1k.hdr",
+    "page": "https://polyhaven.com/a/modern_buildings_2",
+    "sha256": "180621e3ad46d78cf1b482483a1efbe044a856a5d52142f52539e317cfea4edf"
+  },
+  {
+    "id": "abandoned_hall_01",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/abandoned_hall_01_1k.hdr",
+    "page": "https://polyhaven.com/a/abandoned_hall_01",
+    "sha256": "f16c526542d633b2be92fcf14d3fe9edb757c99895d772c199b02031d28daa76"
+  },
+  {
+    "id": "studio_country_hall",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_country_hall_1k.hdr",
+    "page": "https://polyhaven.com/a/studio_country_hall",
+    "sha256": "3e5b7ed89e94b0d5ab5c2e5fd8012a9c89503f10a5690e35481553b0dc802026"
+  },
+  {
+    "id": "derelict_underpass",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/derelict_underpass_1k.hdr",
+    "page": "https://polyhaven.com/a/derelict_underpass",
+    "sha256": "a1962e1d4c1101cb07a852327de912ccdca04e294eeb09ac5510e05e4b37a7b3"
+  },
+  {
+    "id": "venice_sunset",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr",
+    "page": "https://polyhaven.com/a/venice_sunset",
+    "sha256": "92fe2b29b1957828fb8925a57633540bbba5bf380d9285ed553443e834249352"
+  },
+  {
+    "id": "peppermint_powerplant",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/peppermint_powerplant_1k.hdr",
+    "page": "https://polyhaven.com/a/peppermint_powerplant",
+    "sha256": "9b60b6426ffa0db92964ee5ee2a342d3ab6930c842a2ce5338f8976625f58a49"
+  },
+  {
+    "id": "small_hangar_01",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/small_hangar_01_1k.hdr",
+    "page": "https://polyhaven.com/a/small_hangar_01",
+    "sha256": "2ddc8b58715d325fde50f35bafe3cbe37434252bb51e1b744697f902bfebfb98"
+  },
+  {
+    "id": "kiara_1_dawn",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_1_dawn_1k.hdr",
+    "page": "https://polyhaven.com/a/kiara_1_dawn",
+    "sha256": "ee70fb8c8fb3e34566802191d83b299e179ecc392b97639e6c750f66e161c8e2"
+  },
+  {
+    "id": "rathaus",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/rathaus_1k.hdr",
+    "page": "https://polyhaven.com/a/rathaus",
+    "sha256": "54385de6c582bbfbc306a6ec99d934539fd78b05acd8d25f58bbbb55a4883454"
+  },
+  {
+    "id": "thatch_chapel",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/thatch_chapel_1k.hdr",
+    "page": "https://polyhaven.com/a/thatch_chapel",
+    "sha256": "70def2c1e0f6d817e8aa185df40d85820a6ab51fc1b9e86c94d447fcba41ffa1"
+  },
+  {
+    "id": "cobblestone_street_night",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/cobblestone_street_night_1k.hdr",
+    "page": "https://polyhaven.com/a/cobblestone_street_night",
+    "sha256": "d12d245f4202d9fafe426c2b100f10e9a64981023ed762b24ec568c29289a326"
+  }
+]
