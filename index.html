@@ -3,9 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ray-indexed memory · Bohan Shao</title>
 <meta name="description" content="Can a single memory frame preserve a scene during a camera pan? Compare precomputed model outputs frame by frame.">
-<link rel="stylesheet" href="viewer.css?v=4"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=4"></script></head>
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/ntu-crest.svg?v=2">
+<link rel="stylesheet" href="viewer.css?v=6"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=6"></script></head>
 <body><main>
-<header><a href="https://bohan-shao.github.io/" class="author"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><path fill="currentColor" d="M0 15 14 0h13L13 15zM0 28 14 13h13L13 28z"/></svg>Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="github" href="https://github.com/bohan-shao/ray-memory">View on GitHub ↗</a></header>
+<header><a href="https://bohan-shao.github.io/" class="author"><img src="/images/ntu-crest.svg?v=2" width="42" height="42" alt="NTU crest">Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="github" href="https://github.com/bohan-shao/ray-memory">View on GitHub ↗</a></header>
 <section class="intro"><div class="kicker">01 &nbsp;/&nbsp; ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p><a class="jump" href="#budgets">Explore five memory budgets ↓</a></section>
 <section class="deck" aria-label="Interactive frame comparison">
 <div class="tools"><div class="selector"><button id="back" aria-label="Previous scene">‹</button><label>Scene<select id="scene"></select></label><button id="forward" aria-label="Next scene">›</button></div><button id="yawMode" aria-pressed="false">Compare yaw signs</button><label id="convention">Yaw convention<select id="route"><option value="reversed">Reversed sign</option><option value="original">Original sign</option></select></label>
@@ -41,7 +43,7 @@
 </div>
 <p class="caption">Each score averages all 17 frames of the selected clip. Frames are compressed for playback. The reported metrics use the original RGB values.</p>
 <div class="budgetSummary"><div><h3 id="budgetMetric">PSNR by record count</h3><div id="budgetPlot"></div>
-<div class="miniKey"><b style="--ink:#00796b">All 26 pairs</b><b style="--ink:#bf641d">Selected clip</b></div></div>
+<div class="miniKey"><b style="--ink:#111111">All 26 pairs</b><b style="--ink:#686868">Selected clip</b></div></div>
 <div><h3>All scenes</h3><div class="scroll"><table id="budgetTable" aria-label="Mean scores at each budget"></table></div></div></div>
 <p class="caption"><strong>At 2,430 records, the pool shrank by 70%.</strong> Relative to 8,100 records, mean PSNR fell by 0.071 dB and LPIPS rose by 0.0191. The paired 95% interval includes zero for PSNR and excludes zero for LPIPS. These numbers describe retained records. GPU memory and latency were not measured.</p>
 <div class="links"><a href="results_reversed/budgets.csv">Per-clip scores ↓</a><a href="results_reversed/budget_contrasts.csv">Paired differences and 95% intervals ↓</a></div>
