@@ -48,3 +48,9 @@ The main and bank folders contain 26 NPZ files each. The reversed_rt folder cont
 ## Demo assets
 
 The demo uses a vertical WebP filmstrip for each clip and CSV measurements from the full-resolution samples. Rebuild with `python build_demo.py` after evaluating both conventions. No GPU is needed to browse the checked-in results. The 78 lossless NPZ files are generated locally. Checksums describe the original experiment, and can differ across GPU builds.
+
+## Paired budget follow-up
+
+The published subset uses panorama indices 2–5, both inference seeds and reversed yaw. For each scene the first 810, 1,620 and 2,430 IDs from a fixed permutation of the 3,290 merged records (NumPy seed 37) form nested pools. The nearest-ray reader still produces 1,620 cells. The reference rows for 3,290 and 8,100 are paired by index and seed from the original reversed-yaw CSV. The smaller pools were generated in a separate three-condition batch. The subset was limited by storage, before scoring.
+
+After encoding text, run `python budget_run.py` in the GPU environment. Then run `python budget_metrics.py budget` in the metrics environment with OpenCV, LPIPS and torchvision. This writes the per-clip CSV and browser chart. Run `python build_rays.py` to export the five history frames per panorama and cell provenance for each direction. Use `python verify_results.py` to check the reported numbers against the checked-in files.

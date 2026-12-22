@@ -1,4 +1,5 @@
 'use strict';
+let yawMode=false, magnify=false;
 const $ = id => document.getElementById(id);
 const ray = document.documentElement.dataset.study === 'ray';
 const count = ray ? 13 : 64, start = ray ? 2 : 30000;
@@ -28,7 +29,7 @@ function showMetrics(){
   let content='<thead><tr>'+format.map(f=>'<th>'+f+'</th>').join('')+'</tr></thead><tbody>';
   const rows=ray ? study[route.value].summary : Object.entries(study.summary[route.value]).map(([method,values])=>({method,...values}));
   for(const r of rows){
-    const k=r.method,cls=[a.value,b.value].includes(k)?'active':(!choices.includes(k)?'control':'');
+    const k=r.method,cls=(yawMode?k==='latent_merge':[a.value,b.value].includes(k))?'active':(!choices.includes(k)?'control':'');
     const numbers=ray?[metric(r.psnr),metric(r.ssim,4),metric(r.lpips,4),metric(r.end_psnr),metric(r.correct_sign*100,1)+'%'] :
       [metric(r.mae,5),metric(r.delta_mae,5),metric(r.psnr),metric(r.last_mae,5)];
     content+='<tr class="'+cls+'">'+htmlRow([labels[k],...numbers])+'</tr>';
@@ -53,15 +54,18 @@ async function refresh(){
   const ticket=++version;
   $('play').disabled=seek.disabled=true;
   const id=scene.value, key=route.value+'-'+(ray?$('seed').value+'-':'')+id+'-';
-  const methods=[a.value,b.value];
+  const methods=yawMode?['latent_merge','latent_merge']:[a.value,b.value];
+  drawMemory();
   const clipData=ray?study[route.value].clips:study.clips;
-  const curves=methods.map(m=>clipData[key+m]);
+  const sources=yawMode?['original','reversed']:[route.value,route.value];
+  const urls=methods.map((m,i)=>[sources[i],$('seed').value,id,m].join('-'));
+  const curves=urls.map((url,i)=>study[sources[i]].clips[url]);
   frameSet=null;
   canvases.forEach(c=>c.getContext('2d').clearRect(0,0,width,height));
   status('Loading frames…');showMetrics();
   try{
     let next;
-    if(ray)next=await Promise.all([id+'-truth.webp',...methods.map(m=>key+m+'.webp')].map(imageFor));
+    if(ray)next=await Promise.all([id+'-truth.webp',...urls.map(url=>url+'.webp')].map(imageFor));
     else{
       const sprite=await imageFor(route.value+'-'+id+'.png');
       next=[sprite,sprite,sprite];
@@ -95,7 +99,7 @@ function plot(f){
   for(let i=0;i<=4;i++){
     const val=axisMin+(axisMax-axisMin)*i/4;
     svg+='<path stroke="var(--line)" d="M60 '+y(val)+'H601"/><text x="51" y="'+(y(val)+5)+'" text-anchor="end">'+metric(val,ray?1:3)+'</text>';
-    svg+='<text x="'+x(i*last/4)+'" y="180" text-anchor="middle">'+i*last/4+'</text>';
+    svg+='<text x="'+x(i*last/4)+'" y="180" text-anchor="middle">'+(1+i*last/4)+'</text>';
   }
   svg+='<path stroke="#819090" stroke-dasharray="4 3" d="M'+x(f)+' 10V155"/>';
   series.forEach((arr,i)=>{
@@ -103,7 +107,7 @@ function plot(f){
     svg+='<circle r="5" fill="'+colors[i]+'" stroke="white" stroke-width="1.5" cx="'+x(f)+'" cy="'+y(arr[f])+'"/>';
   });
   $('chart').innerHTML=svg+'</g>';
-  $('legend').innerHTML=[a.value,b.value].map((k,i)=>'<span style="color:'+colors[i]+'">'+labels[k]+' &nbsp;'+metric(series[i][f],ray?2:5)+'</span>').join('');
+  $('legend').innerHTML=[a.value,b.value].map((k,i)=>'<span style="color:'+colors[i]+'">'+(yawMode?['Original','Reversed'][i]:labels[k])+' &nbsp;'+metric(series[i][f],ray?2:5)+'</span>').join('');
 }
 function shift(i){scene.selectedIndex=(scene.selectedIndex+i+count)%count;refresh();}
 $('back').onclick=()=>shift(-1);
@@ -134,4 +138,70 @@ $('chart').onclick=e=>{
   seek.value=Math.round(((e.clientX-rect.left)*620/rect.width-60)/541*last);paint();
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+function graph(node, steps, series, palette, precision, log=false, mark=false) {
+  const transform=v=>log?Math.log10(v):v;
+  const nums=series.flat().map(transform);
+  const lo=Math.min(...nums),hi=Math.max(...nums);
+  const x=i=>61+392*(steps[i]-steps[0])/(steps.at(-1)-steps[0]);
+  const y=v=>167-135*(transform(v)-lo)/(hi-lo||1);
+  let html='<svg class="spark" viewBox="0 0 494 212" font-size="12" role="img" aria-label="'+node.id+' by '+(ray?'record count':'training step')+'">';
+  for(let i=0;i<=4;i++){
+    const pos=167-i*135/4, tick=lo+(hi-lo)*i/4;
+    html+='<path d="M61 '+pos+' H453" stroke="var(--line)"/><text x="53" y="'+(pos+4)+'" text-anchor="end" fill="var(--muted)">'+(log?10**tick:tick).toFixed(precision)+'</text>';
+  }
+  steps.forEach((step,i)=>{
+    if(steps.length>6 && step%300 && i!==0)return;
+    html+='<text x="'+x(i)+'" y="193" text-anchor="middle" fill="var(--muted)">'+step+'</text>';
+  });
+  series.forEach((vs,n)=>{
+    const color=palette[n];
+    html+='<polyline fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" points="'+vs.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+    vs.forEach((v,i)=>{
+      if(mark && vs.indexOf(Math.min(...vs))===i)html+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="7" stroke="'+color+'" fill="none"/>';
+      html+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(vs.length>6?2:4)+'" fill="'+color+'"><title>'+steps[i]+' · '+v.toFixed(5)+'</title></circle>';
+    });
+  });
+  node.innerHTML=html+'</svg>';
+}
+let picked=-1;
+function drawMemory(){
+  const d=rays[+scene.value%2], pool=d[$('pool').value];
+  const colors=['#ec9867','#50cfb3','#c7a9ff','#f0cb50','#6fabfc'];
+  const ctx=$('source').getContext('2d');
+  ctx.clearRect(0,0,540,300);
+  pool.map.forEach((id,i)=>{
+    ctx.fillStyle=picked===-1||picked===id?colors[id]:'#304341';
+    ctx.fillRect(i%54*10,Math.floor(i/54)*10,9,9);
+  });
+  $('history').replaceChildren();
+  d.angles.forEach((angle,i)=>{
+    const b=document.createElement('button');
+    b.style.setProperty('--ink',colors[i]);
+    b.setAttribute('aria-pressed',picked===i);
+    const n=pool.map.filter(k=>k===i).length;
+    b.innerHTML='<div class="strip" style="background-image:url(assets/history-'+scene.value+'.webp);background-position:center '+i*25+'%"></div><span>'+angle+'° · '+n+'</span>';
+    b.onclick=()=>{picked=picked===i?-1:i;drawMemory();};
+    $('history').append(b);
+  });
+  $('retained').textContent=pool.count.toLocaleString('en-US')+' records → 1,620 cells';
+  $('usage').textContent=picked<0?'Labels show camera yaw and the number of cells read from each historical view.':
+   'View '+(picked+1)+' supplies '+pool.map.filter(k=>k===picked).length+' cells at '+d.angles[picked]+'°.';
+}
+$('pool').onchange=drawMemory;
+$('allViews').onclick=()=>{picked=-1;drawMemory();};
+$('yawMode').onclick=()=>{
+  yawMode=!yawMode;
+  $('yawMode').setAttribute('aria-pressed',yawMode);
+  $('yawMode').textContent=yawMode?'Compare methods':'Compare yaw signs';
+  for(const el of [a,b,$('convention')])el.hidden=yawMode;
+  for(const id of ['before','after','explain'])$(id).hidden=!yawMode;
+  if(yawMode)route.value='reversed';
+  refresh();
+};
+function plotBudget(){
+  const key=+$('measure').value;
+  graph($('budgetPlot'),budgets.map(r=>r[0]),[budgets.map(r=>r[key])],['#008474'],key===1?2:3);
+}
+$('measure').onchange=plotBudget;
+plotBudget();
 refresh();

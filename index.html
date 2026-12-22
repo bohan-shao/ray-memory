@@ -3,24 +3,32 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ray-indexed memory · Bohan Shao</title>
 <meta name="description" content="Can a single memory frame preserve a scene during a camera pan? Compare precomputed model outputs frame by frame.">
-<link rel="stylesheet" href="viewer.css"><script defer src="assets/data.js"></script><script defer src="viewer.js"></script></head>
+<link rel="stylesheet" href="viewer.css?v=3"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js"></script><script defer src="viewer.js?v=3"></script></head>
 <body><main>
 <header><a href="https://bohan-shao.github.io/" class="author"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><path fill="currentColor" d="M0 15 14 0h13L13 15zM0 28 14 13h13L13 28z"/></svg>Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="github" href="https://github.com/bohan-shao/ray-memory">View on GitHub ↗</a></header>
 <section class="intro"><div class="kicker">01 &nbsp;/&nbsp; ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p></section>
 <section class="deck" aria-label="Interactive frame comparison">
-<div class="tools"><div class="selector"><button id="back" aria-label="Previous scene">‹</button><label>Scene<select id="scene"></select></label><button id="forward" aria-label="Next scene">›</button></div><label>Yaw convention<select id="route"><option value="reversed">Reversed sign</option><option value="original">Original sign</option></select></label>
+<div class="tools"><div class="selector"><button id="back" aria-label="Previous scene">‹</button><label>Scene<select id="scene"></select></label><button id="forward" aria-label="Next scene">›</button></div><button id="yawMode" aria-pressed="false">Compare yaw signs</button><label id="convention">Yaw convention<select id="route"><option value="reversed">Reversed sign</option><option value="original">Original sign</option></select></label>
     <label>Noise seed<select id="seed"><option>1701</option><option>2903</option></select></label></div>
 <div class="images">
 <figure><figcaption><span class="dot"></span>Reference</figcaption><canvas id="ref" aria-label="Reference frame"></canvas></figure>
-<figure><figcaption><span class="dot a"></span><select id="a" aria-label="Comparison method A"></select></figcaption><canvas id="first" aria-label="Comparison A"></canvas></figure>
-<figure><figcaption><span class="dot b"></span><select id="b" aria-label="Comparison method B"></select></figcaption><canvas id="second" aria-label="Comparison B"></canvas></figure>
+<figure><figcaption><span class="dot a"></span><span hidden id="before">Original sign</span><select id="a" aria-label="Comparison method A"></select></figcaption><canvas id="first" aria-label="Comparison A"></canvas></figure>
+<figure><figcaption><span class="dot b"></span><span hidden id="after">Reversed sign</span><select id="b" aria-label="Comparison method B"></select></figcaption><canvas id="second" aria-label="Comparison B"></canvas></figure>
 </div>
 <div class="transport"><button id="play" aria-label="Play frames">▶ &nbsp; Play</button><input type="range" id="seek" aria-label="Frame number" min="0" max="16" value="8"><output id="time" for="seek"></output></div>
 <div class="meta"><span id="movement" aria-live="polite"></span><span>432 × 240 &nbsp; / &nbsp; 17 frames &nbsp; / &nbsp; 13 scenes</span></div><div id="status" role="status" hidden></div>
 </section>
-<p class="hint">Precomputed frames, compressed for display. Scores come from lossless RGB outputs.</p>
+<p id="explain" class="hint" hidden>Both predictions use the merged ray pool and identical noise. Only the signs of the conditioning rotations change. The chart follows both predictions. The table below reports the reversed convention.</p><p class="hint">Precomputed frames, compressed for display. Scores come from lossless RGB outputs.</p>
 <div class="story"><section class="plot"><h2>Frame by frame</h2><p class="caption">Frame PSNR in dB · higher is better</p><div id="legend"></div><svg id="chart" viewBox="0 0 620 190" role="img" aria-label="Selected method curves"></svg></section><aside><h3>59.4% fewer records</h3><p>Deduplicating camera rays reduced the latent pool from 8,100 to 3,290 records. With reversed yaw, average PSNR fell by 0.11 dB relative to the full pool. Both variants read 1,620 cells.</p><p><b>Watch the pan.</b> Reversing the yaw sign improved estimated direction agreement from 10/182 to 146/182 clips. This check followed the initial experiment.</p></aside></div>
 <section class="tables"><h2>Across the test set</h2><p class="caption" id="scope"></p><div class="scroll"><table id="metrics"></table></div></section>
+<section class="analysis"><div class="flexline"><h2>Inside the memory frame</h2><label>Ray pool<select id="pool"><option value="merged">Merged</option><option value="full">Full</option></select></label></div>
+<p class="caption">Select a historical view to highlight its contribution. The camera turns around a fixed center.</p>
+<div id="history" class="history"></div>
+<div class="memory"><canvas id="source" width="540" height="300" aria-label="Source view of each selected latent cell"></canvas>
+<div><strong id="retained"></strong><p id="usage"></p><p>Each square marks the view that supplied one latent cell to the midpoint camera. The same context conditions all 17 frames. The pool size counts logical records, not GPU bytes.</p><button id="allViews">Show all views</button></div></div></section>
+<section class="analysis"><div class="flexline"><h2>Memory budget and quality</h2><label>Measure<select id="measure"><option value="1">PSNR ↑</option><option value="2">SSIM ↑</option><option value="3">LPIPS ↓</option></select></label></div>
+<p class="caption" id="scopeBudget">Follow-up on four panoramas, two paired noise seeds and reversed yaw. The smallest three pools are nested samples of the merged pool. All five settings read 1,620 cells.</p>
+<div id="budgetPlot"></div><p class="caption">Stored latent records · 3,290 is the merged pool and 8,100 is the full pool. This subset has its own baseline.</p><a href="results_reversed/budgets.csv">Per-clip measurements ↓</a></section>
 <section class="methods"><h2>How it works</h2><div><p>Five historical images from a fixed camera center are encoded into a single context view. The pretrained Echo-Memory model predicts 17 frames. The reference comes from a real panorama projected at each target angle.</p><p>All seven strategies use a one-frame context budget. The latent pool adapts RayMem’s same-origin merge rule with a custom nearest-ray readout. The two yaw settings negate both the history and target angles together.</p><p>The static, pure-rotation setup allows direct projection to recover most of the scene. Tests cover neither camera translation nor long-term generation. Pool size counts records, not GPU memory.</p><div class="links"><a href="https://github.com/bohan-shao/ray-memory/blob/main/REPRODUCE.md">Reproduce the experiment ↗</a><a id="csv" href="results/per_scene.csv">Results CSV ↓</a><a id="reel" href="results/comparison.mp4">Video ↗</a></div></div></section>
 <footer><span>Bohan Shao &nbsp; / &nbsp; World models</span><a href="https://bohan-shao.github.io/diamond-camera-lora/">DIAMOND camera control →</a></footer>
 </main></body></html>

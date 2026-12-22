@@ -17,7 +17,7 @@ def unit_rays(angle):
     lat=np.arctan2(v,np.sqrt(1+u*u))
     return np.stack([np.sin(lon)*np.cos(lat), np.sin(lat),np.cos(lon)*np.cos(lat)],-1).reshape(-1,3)
 
-def bank(angles,center,merge):
+def bank(angles,center,merge,budget=None):
     kept=[]
     for i,ang in enumerate(angles):
         live=np.ones((h,w),bool)
@@ -28,6 +28,12 @@ def bank(angles,center,merge):
                 live[ok]&=~kept[j][y[ok].astype(int),x[ok].astype(int)]
         kept.append(live)
     ids=np.flatnonzero(kept)
+    if budget is not None:
+        if not 0 < budget <= len(ids):
+            raise ValueError("Budget is outside the available pool")
+        # A fixed permutation makes smaller pools subsets of the larger pools.
+        keep = np.random.default_rng(37).permutation(len(ids))[:budget]
+        ids = ids[np.sort(keep)]
     rays=np.vstack([unit_rays(a) for a in angles])[ids]
     visible=np.concatenate([coordinates(a,center)[2].ravel() for a in angles])[ids]
     pool=ids[visible]
