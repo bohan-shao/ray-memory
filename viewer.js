@@ -101,13 +101,13 @@ function plot(f){
     svg+='<path stroke="var(--line)" d="M60 '+y(val)+'H601"/><text x="51" y="'+(y(val)+5)+'" text-anchor="end">'+metric(val,ray?1:3)+'</text>';
     svg+='<text x="'+x(i*last/4)+'" y="180" text-anchor="middle">'+(1+i*last/4)+'</text>';
   }
-  svg+='<path stroke="#888" stroke-dasharray="4 3" d="M'+x(f)+' 10V155"/>';
+  svg+='<path stroke="#819090" stroke-dasharray="4 3" d="M'+x(f)+' 10V155"/>';
   series.forEach((arr,i)=>{
     svg+='<polyline stroke="'+colors[i]+'" stroke-width="3" stroke-linejoin="round" fill="none" points="'+arr.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>';
     svg+='<circle r="5" fill="'+colors[i]+'" stroke="white" stroke-width="1.5" cx="'+x(f)+'" cy="'+y(arr[f])+'"/>';
   });
   $('chart').innerHTML=svg+'</g>';
-  $('legend').innerHTML=[a.value,b.value].map((k,i)=>'<span style="color:'+colors[i]+'">'+(yawMode?['Original','Reversed'][i]:labels[k])+' &nbsp;'+metric(series[i][f],ray?2:5)+'</span>').join('');
+  $('legend').innerHTML=[a.value,b.value].map((k,i)=>'<span style="--ink:'+colors[i]+'">'+(yawMode?['Original','Reversed'][i]:labels[k])+' &nbsp;'+metric(series[i][f],ray?2:5)+'</span>').join('');
 }
 function shift(i){scene.selectedIndex=(scene.selectedIndex+i+count)%count;refresh();}
 $('back').onclick=()=>shift(-1);
@@ -166,11 +166,11 @@ function graph(node, steps, series, palette, precision, log=false, mark=false) {
 let picked=-1;
 function drawMemory(){
   const d=rays[+scene.value%2], pool=d[$('pool').value];
-  const colors=['#4a4a4a','#777777','#999999','#bfbfbf','#e3e3e3'];
+  const colors=['#ec9867','#50cfb3','#c7a9ff','#f0cb50','#6fabfc'];
   const ctx=$('source').getContext('2d');
   ctx.clearRect(0,0,540,300);
   pool.map.forEach((id,i)=>{
-    ctx.fillStyle=picked===-1 ? colors[id] : picked===id ? '#fff' : '#303030';
+    ctx.fillStyle=picked===-1||picked===id?colors[id]:'#304341';
     ctx.fillRect(i%54*10,Math.floor(i/54)*10,9,9);
   });
   $('history').replaceChildren();
@@ -226,7 +226,7 @@ function plotBudget(){
   const unit=key===1?' dB':'';
   $('budgetMetric').textContent=['','PSNR (dB)','SSIM','LPIPS'][key]+' by record count';
   series[1].forEach((v,i)=>$('clip'+(i+1)).textContent=v.toFixed(digits)+unit);
-  graph($('budgetPlot'),budgets.map(r=>r[0]),series,['#111111','#686868'],digits);
+  graph($('budgetPlot'),budgets.map(r=>r[0]),series,['#00796b','#bf641d'],digits);
   const columns=['Records','PSNR ↑','SSIM ↑','LPIPS ↓'];
   const cell=(tag,v,i)=>'<'+tag+(i===key?' class="selected"':'')+'>'+v+'</'+tag+'>';
   $('budgetTable').innerHTML='<thead><tr>'+columns.map((v,i)=>cell('th',v,i)).join('')+
