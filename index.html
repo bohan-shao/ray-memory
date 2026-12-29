@@ -5,10 +5,10 @@
 <meta name="description" content="Can a single memory frame preserve a scene during a camera pan? Compare precomputed model outputs frame by frame.">
 <meta name="theme-color" content="#111111">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/images/ntu-crest.svg?v=3">
-<link rel="stylesheet" href="viewer.css?v=7"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=7"></script></head>
+<link rel="stylesheet" href="viewer.css?v=8"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=8"></script></head>
 <body><main>
-<header><a href="https://bohan-shao.github.io/" class="author"><img src="/images/ntu-crest.svg?v=3" width="42" height="42" alt="NTU crest">Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="github" href="https://github.com/bohan-shao/ray-memory">View on GitHub ↗</a></header>
-<section class="intro"><div class="kicker">01 &nbsp;/&nbsp; ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p><a class="jump" href="#budgets">Explore five memory budgets ↓</a></section>
+<header><a href="https://bohan-shao.github.io/" class="author"><img src="/images/ntu-crest.svg?v=3" width="42" height="42" alt="NTU crest">Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="cvLink" href="/cv/">CV</a><a class="github" href="https://github.com/bohan-shao/ray-memory">GitHub ↗</a></header>
+<section class="intro"><div class="kicker">ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p><a class="jump" href="#budgets">Explore five memory budgets ↓</a></section>
 <section class="deck" aria-label="Interactive frame comparison">
 <div class="tools"><div class="selector"><button id="back" aria-label="Previous scene">‹</button><label>Scene<select id="scene"></select></label><button id="forward" aria-label="Next scene">›</button></div><button id="yawMode" aria-pressed="false">Compare yaw signs</button><label id="convention">Yaw convention<select id="route"><option value="reversed">Reversed sign</option><option value="original">Original sign</option></select></label>
     <label>Noise seed<select id="seed"><option>1701</option><option>2903</option></select></label></div>
@@ -31,6 +31,7 @@
 <section class="analysis" id="budgets" aria-labelledby="budgetTitle">
 <div class="flexline"><h2 id="budgetTitle">Memory budget and quality</h2><span class="tag">13 scenes · 2 seeds · 130 clips</span></div>
 <p class="caption" id="scopeBudget">Compare the same camera pan with five different pool sizes. All runs use reversed yaw and read 1,620 cells. The three smallest pools are nested samples from the 3,290 merged records.</p>
+<div class="compareLinks"><button id="focusBudget" aria-pressed="true">2,430 vs. 8,100 records</button><span id="difference" aria-live="polite"></span></div>
 <div class="budgetTools">
 <label>Panorama<select id="budgetScene"></select></label>
 <label>Noise seed<select id="budgetSeed"><option>1701</option><option>2903</option></select></label>

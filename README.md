@@ -6,6 +6,16 @@ How much history can a video model discard when the camera turns back? I adapted
 
 [![Example from the 13-scene benchmark, with seven model outputs, reference and direct projection](results_reversed/scene_05.jpg)](https://bohan-shao.github.io/ray-memory/)
 
+## Two different savings
+
+| Stage | Stored records | Reduction vs. full pool |
+|---|---:|---:|
+| Full pool | 8,100 | — |
+| Ray merging | 3,290 | 59.4% |
+| Merging and subsampling | 2,430 | 70.0% |
+
+At 2,430 records, PSNR was 0.071 dB lower and LPIPS 0.0191 higher than the full pool. All runs still read 1,620 cells. Record count alone does not measure GPU memory or latency. [Inspect the trade-off](https://bohan-shao.github.io/ray-memory/#budgets).
+
 ## Try the viewer
 
 1. In the [viewer](https://bohan-shao.github.io/ray-memory/), press **Compare yaw signs**. Scrub the same scene and seed to see how motion changes when both conditioning rotations are negated.

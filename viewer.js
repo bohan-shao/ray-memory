@@ -227,6 +227,12 @@ function plotBudget(){
   $('budgetMetric').textContent=['','PSNR (dB)','SSIM','LPIPS'][key]+' by record count';
   series[1].forEach((v,i)=>$('clip'+(i+1)).textContent=v.toFixed(digits)+unit);
   graph($('budgetPlot'),budgets.map(r=>r[0]),series,['#00796b','#bf641d'],digits);
+  const delta=series[0][2]-series[0][4];
+  $('difference').textContent='70% fewer records · '+['','PSNR','SSIM','LPIPS'][key]+' '+(delta>0?'+':'')+delta.toFixed(key===1?3:4)+unit+' vs. full pool (mean)';
+  if($('focusBudget').getAttribute('aria-pressed')==='true'){
+    const points=$('budgetPlot').querySelectorAll('circle');
+    for(const i of [2,4]){points[i].setAttribute('r',7);points[i].setAttribute('stroke','#111');}
+  }
   const columns=['Records','PSNR ↑','SSIM ↑','LPIPS ↓'];
   const cell=(tag,v,i)=>'<'+tag+(i===key?' class="selected"':'')+'>'+v+'</'+tag+'>';
   $('budgetTable').innerHTML='<thead><tr>'+columns.map((v,i)=>cell('th',v,i)).join('')+
@@ -274,6 +280,11 @@ $('budgetPlay').onclick=()=>{
 budgetTime.oninput=paintBudget;
 budgetScene.onchange=budgetSeed.onchange=loadBudget;
 $('measure').onchange=plotBudget;
+$('focusBudget').onclick=()=>{
+  const button=$('focusBudget');
+  button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true');
+  plotBudget();
+};
 $('play').addEventListener('click',pauseBudget);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseBudget();});
 const lazyBudget=new IntersectionObserver(entries=>{
