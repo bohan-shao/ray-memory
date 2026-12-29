@@ -121,3 +121,14 @@ footer{justify-content:space-between;gap:16px;border-top:1px solid var(--line);p
 
 header .cvLink{margin-left:auto;font-size:14px;color:inherit}header a.github{margin-left:0}.compareLinks{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}.compareLinks a{text-decoration:underline;text-underline-offset:3px}.compareLinks button{font-size:14px;padding:7px 10px}.compareLinks button[aria-pressed=true]{color:white;background:#181818}#budgetTable tbody tr:nth-child(3){outline:2px solid #333;outline-offset:-2px}#budgetTable tbody tr:nth-child(3) td:first-child{font-weight:700}
 .compareLinks button{color:#171717;background:#f6f6f6;border:1px solid #ccc;border-radius:7px}.compareLinks button:hover,.compareLinks button:focus-visible,.compareLinks button[aria-pressed=true]{background:#181818;color:#fff}
+
+#performance button[aria-pressed=true]{background:#161616;color:white}
+#performance button{width:80px}
+#performance table{max-width:850px}
+#timing{font-weight:600}
+#performance{scroll-margin-top:12px}
+@media(max-width:600px){
+ #performance th,#performance td{padding:6px 3px;font-size:11px;white-space:normal}
+ #performance button{width:60px;padding:5px;font-size:12px}
+ #performance table{min-width:0}
+}

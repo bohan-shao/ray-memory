@@ -5,10 +5,10 @@
 <meta name="description" content="Can a single memory frame preserve a scene during a camera pan? Compare precomputed model outputs frame by frame.">
 <meta name="theme-color" content="#111111">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/images/ntu-crest.svg?v=3">
-<link rel="stylesheet" href="viewer.css?v=8"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=8"></script></head>
+<link rel="stylesheet" href="viewer.css?v=9"><script defer src="assets/data.js"></script><script defer src="assets/rays.js"></script><script defer src="assets/budgets.js?v=4"></script><script defer src="viewer.js?v=8"></script></head>
 <body><main>
 <header><a href="https://bohan-shao.github.io/" class="author"><img src="/images/ntu-crest.svg?v=3" width="42" height="42" alt="NTU crest">Bohan Shao</a><span class="pipe">/</span><span class="series">World models</span><a class="cvLink" href="/cv/">CV</a><a class="github" href="https://github.com/bohan-shao/ray-memory">GitHub ↗</a></header>
-<section class="intro"><div class="kicker">ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p><a class="jump" href="#budgets">Explore five memory budgets ↓</a></section>
+<section class="intro"><div class="kicker">ECHO-MEMORY &nbsp; + &nbsp; WAN2.1</div><h1>Ray-indexed memory</h1><p>Can a single memory frame preserve a scene during a camera pan?</p><a class="jump" href="#budgets">Explore five memory budgets ↓</a> &nbsp; <a class="jump" href="#performance">A40 timings ↓</a></section>
 <section class="deck" aria-label="Interactive frame comparison">
 <div class="tools"><div class="selector"><button id="back" aria-label="Previous scene">‹</button><label>Scene<select id="scene"></select></label><button id="forward" aria-label="Next scene">›</button></div><button id="yawMode" aria-pressed="false">Compare yaw signs</button><label id="convention">Yaw convention<select id="route"><option value="reversed">Reversed sign</option><option value="original">Original sign</option></select></label>
     <label>Noise seed<select id="seed"><option>1701</option><option>2903</option></select></label></div>
@@ -46,9 +46,33 @@
 <div class="budgetSummary"><div><h3 id="budgetMetric">PSNR by record count</h3><div id="budgetPlot"></div>
 <div class="miniKey"><b style="--ink:#00796b">All 26 pairs</b><b style="--ink:#bf641d">Selected clip</b></div></div>
 <div><h3>All scenes</h3><div class="scroll"><table id="budgetTable" aria-label="Mean scores at each budget"></table></div></div></div>
-<p class="caption"><strong>At 2,430 records, the pool shrank by 70%.</strong> Relative to 8,100 records, mean PSNR fell by 0.071 dB and LPIPS rose by 0.0191. The paired 95% interval includes zero for PSNR and excludes zero for LPIPS. These numbers describe retained records. GPU memory and latency were not measured.</p>
+<p class="caption"><strong>At 2,430 records, the pool shrank by 70%.</strong> Relative to 8,100 records, mean PSNR fell by 0.071 dB and LPIPS rose by 0.0191. The paired 95% interval includes zero for PSNR and excludes zero for LPIPS. See the separate A40 timings below.</p>
 <div class="links"><a href="results_reversed/budgets.csv">Per-clip scores ↓</a><a href="results_reversed/budget_contrasts.csv">Paired differences and 95% intervals ↓</a></div>
 </section>
+<section class="analysis" id="performance">
+<div class="flexline"><h2>Where does a smaller pool save time?</h2><span class="tag">A40 · 5 scenes · 25 runs</span></div>
+<p>Select a candidate count to compare median retrieval time with the full pool. The bars show CPU search plus GPU gather.</p>
+<div class="scroll"><table><thead><tr><th>Candidates</th><th>Retrieval (ms)</th><th>Inference (ms)</th><th>Peak (GiB)</th></tr></thead><tbody><tr><td><button type="button" data-n="810" aria-pressed="false">810</button></td><td style="background:linear-gradient(to right,#ececec 25.65%,transparent 0)">3.52</td><td>6415.0</td><td>4.47</td></tr>
+<tr><td><button type="button" data-n="1620" aria-pressed="false">1,620</button></td><td style="background:linear-gradient(to right,#ececec 30.73%,transparent 0)">4.21</td><td>6409.2</td><td>4.47</td></tr>
+<tr><td><button type="button" data-n="2430" aria-pressed="true">2,430</button></td><td style="background:linear-gradient(to right,#ececec 38.35%,transparent 0)">5.26</td><td>6412.7</td><td>4.47</td></tr>
+<tr><td><button type="button" data-n="3290" aria-pressed="false">3,290</button></td><td style="background:linear-gradient(to right,#ececec 44.06%,transparent 0)">6.04</td><td>6414.9</td><td>4.47</td></tr>
+<tr><td><button type="button" data-n="8100" aria-pressed="false">8,100</button></td><td style="background:linear-gradient(to right,#ececec 100.00%,transparent 0)">13.71</td><td>6417.1</td><td>4.47</td></tr>
+</tbody></table></div>
+<p id="timing" aria-live="polite">2,430 candidates · 61.7% lower median retrieval time than the full pool.</p>
+<p class="caption">Full-pool retrieval took 0.21% of inference. A 17-frame clip still took around 6.4 seconds. Peak PyTorch allocation stayed near 4.47 GiB because all five views remained in memory. Each scene ran once per budget, in shuffled order.</p>
+<div class="links"><a href="#budgets">Compare quality ↑</a><a href="profiling/server/summary.csv">Timing data ↓</a><a href="https://github.com/bohan-shao/ray-memory/tree/main/profiling">Protocol ↗</a></div>
+</section>
+<script>
+{
+  const buttons = document.querySelectorAll('#performance button');
+  const latency = {"810": 3.5168007016181946, "1620": 4.213179461658001, "2430": 5.257895216345787, "3290": 6.041187793016434, "8100": 13.711361214518547};
+  buttons.forEach(b => b.onclick = () => {
+    buttons.forEach(x => x.setAttribute('aria-pressed',String(b===x)));
+    const t = latency[b.dataset.n];
+    document.getElementById('timing').textContent = b.textContent+' candidates · '+(t===latency[8100]?'Full pool, the reference for all comparisons.':(100*(1-t/latency[8100])).toFixed(1)+'% lower median retrieval time than the full pool.');
+  });
+}
+</script>
 <section class="methods"><h2>How it works</h2><div><p>Five historical images from a fixed camera center are encoded into a single context view. The pretrained Echo-Memory model predicts 17 frames. The reference comes from a real panorama projected at each target angle.</p><p>All seven strategies use a one-frame context budget. The latent pool adapts RayMem’s same-origin merge rule with a custom nearest-ray readout. The two yaw settings negate both the history and target angles together.</p><p>The static, pure-rotation setup allows direct projection to recover most of the scene. Tests cover neither camera translation nor long-term generation. Pool size counts records, not GPU memory.</p><div class="links"><a href="https://github.com/bohan-shao/ray-memory/blob/main/REPRODUCE.md">Reproduce the experiment ↗</a><a id="csv" href="results/per_scene.csv">Results CSV ↓</a><a id="reel" href="results/comparison.mp4">Video ↗</a></div></div></section>
 <footer><span>Bohan Shao &nbsp; / &nbsp; World models</span><a href="https://bohan-shao.github.io/diamond-camera-lora/">DIAMOND camera control →</a></footer>
 </main></body></html>

@@ -1,5 +1,7 @@
 # Geometry-guided memory for video world models
 
+[A40 timing protocol](profiling/README.md) · The original study follows below.
+
 This is a small, controlled inference study using the public [Echo-Memory](https://arxiv.org/abs/2606.09803) context_k1 checkpoint and an adaptation of [RayMem](https://arxiv.org/abs/2612.13043). Read [REPORT.md](REPORT.md) for the Chinese results. The experiment deliberately isolates camera rotation at a fixed center. It makes no claim of measuring long rollouts, training a world model, or reproducing either paper's numbers.
 
 ## Reproducibility

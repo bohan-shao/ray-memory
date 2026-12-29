@@ -6,9 +6,23 @@ How much history can a video model discard when the camera turns back? I adapted
 
 [![Example from the 13-scene benchmark, with seven model outputs, reference and direct projection](results_reversed/scene_05.jpg)](https://bohan-shao.github.io/ray-memory/)
 
-## Two different savings
+## Where does a smaller pool save time?
 
-| Stage | Stored records | Reduction vs. full pool |
+On an NVIDIA A40, reducing the pool from 8,100 to 2,430 records cut median retrieval latency **61.7%**. Retrieval took only 0.21% of full-pool inference. A 17-frame clip still took about 6.4 s. The original reader keeps all history features allocated.
+
+| Candidates | Retrieval (ms) | Inference (ms) | Peak allocated (GiB) |
+|---:|---:|---:|---:|
+| 810 | 3.52 | 6,415.0 | 4.47 |
+| 1,620 | 4.21 | 6,409.2 | 4.47 |
+| 2,430 | 5.26 | 6,412.7 | 4.47 |
+| 3,290 | 6.04 | 6,414.9 | 4.47 |
+| 8,100 | 13.71 | 6,417.1 | 4.47 |
+
+[Explore A40 timings](https://bohan-shao.github.io/ray-memory/#performance) · [25 trials](profiling/server/gpu.jsonl) · [Paired statistics](profiling/server/summary.csv) · [Protocol](profiling/README.md)
+
+## Candidate counts and quality
+
+| Stage | Candidate records | Reduction vs. full pool |
 |---|---:|---:|
 | Full pool | 8,100 | — |
 | Ray merging | 3,290 | 59.4% |
@@ -24,7 +38,7 @@ At 2,430 records, PSNR was 0.071 dB lower and LPIPS 0.0191 higher than the full 
 
 ## What changed
 
-- **59.4% fewer stored records.** The same camera path produced 3,290 retained records per scene. Compared with keeping all records, mean PSNR fell by 0.11 dB under the reversed yaw convention. Both variants read 1,620 cells per clip. Record count measures storage in the logical pool. GPU memory savings and faster inference were not measured.
+- **59.4% fewer candidates.** The same camera path produced 3,290 retained records per scene. Compared with keeping all records, mean PSNR fell by 0.11 dB under the reversed yaw convention. Both variants read 1,620 cells per clip. Record count measures storage in the logical pool. See the separate A40 measurements above.
 - **The camera convention changed the conclusion.** I noticed that many videos moved in the opposite direction to the reference. Reversing both target and history yaw signs raised estimated direction agreement from 10/182 to 146/182. A 1.88 dB RGB fusion advantage over the recent-frame baseline became a −0.09 dB difference (paired 95% interval −1.03 to +0.83 dB). Both experiments are reported because the second was a post-hoc diagnostic.
 - **Motion needs a separate check.** Repeating a single reprojected image achieves 20.97 dB while never moving. This is a short, static, pure-rotation test. It does not establish long-horizon consistency or generalization to translation or dynamic scenes.
 
